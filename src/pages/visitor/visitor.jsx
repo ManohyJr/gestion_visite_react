@@ -8,11 +8,12 @@ import {Bar} from  "react-chartjs-2"
 import Modal from '../../components/modal/modal';
 import DeleteModal from '../../components/deleteModal/deleteModal';
 import { Chart,CategoryScale,LinearScale,BarElement,Title,Tooltip,Legend } from 'chart.js';
+import search from '../../icone/search.svg';
 Chart.register(CategoryScale,LinearScale,BarElement,Title,Tooltip,Legend);
 const Visitor= () => {
    const [min,setMin]=useState();
-   const [max,setMax]=useState()
-   const [sum,setSum]=useState()
+   const [max,setMax]=useState();
+   const [sum,setSum]=useState();
    const navigate = useNavigate();
    const [addModal,setAddModal]=useState(false);
    const [editModal,setEditModal]=useState(false);   
@@ -21,13 +22,15 @@ const Visitor= () => {
    const [idDelete,setIdDelete]=useState();
    const [deleteModal,setDeleteModal]=useState();
    const [dat,setDat]=useState([]);
-  
+   const [objSearch,setObjSearch]=useState({data:""});
+   const [message,setMessage]=useState("")
 
    const fetchAllVisitors= async()=>{
     try {
-      const res=await axios.get("http://localhost:3001/visitors");
+   
+      const res=await axios.get("http://localhost:8000/api/visitors");
       setVisitors(res.data);
-      console.log(visitors);
+      console.log(visitors+"dhgdf");
        // Vérifier si une mise à jour de la liste est nécessaire
        const shouldUpdateList = navigate?.location?.state?.updateList;
        if (shouldUpdateList) {
@@ -41,15 +44,34 @@ const Visitor= () => {
     }
   };
   
+  
+   
+  
+
+  const doSearch= async()=>{
+    // try {
+    //   const res=await axios.get(`http://localhost:8000/api/doSearch/${objSearch.data}`);
+    //   setVisitors(res.data);
+    // } catch (error) {
+    //  alert(error);
+
+    // }
+  }
+  
   const fetchArrayData = async() =>{
      try{
-       const res=await axios.get("http://localhost:3001/count");
-       setSum(res.data[0].sumCoast);
-       setMin(res.data[0].minCoast);
-       setMax(res.data[0].maxCoast);
+       //express:const res=await axios.get("http://localhost:3001/count");
+       const res=await axios.get("http://localhost:8000/api/sumCoast");
+       
+      //express:  setSum(res.data[0].sumCoast);
+      //express:  setMin(res.data[0].minCoast);
+      //express:  setMax(res.data[0].maxCoast);
+       setSum(res.data[0].total);
+       setMin(res.data[0].minimal);
+       setMax(res.data[0].maximal);
        setDat(res.data);
     }catch(error){
-      alert(error)
+      alert(error+""+res.data)
     }
   };
 
@@ -57,23 +79,45 @@ const Visitor= () => {
     setAddModal(false);
     setEditModal(false);
   }
+
+  // if(objSearch.data!=""){
+  //   try {
+  //     axios.get(`http://localhost:8000/api/doSearch/${objSearch.data}`).then(res=>{
+  //       setVisitors(res.data);
+  //     });
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // }
+  // else if(objSearch.data==""){
+  //   try {
+  //     axios.get(`http://localhost:8000/api/visitors`).then(res=>{
+  //       setVisitors(res.data);
+  //     });
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // }
   
 
    useEffect(()=>{
     fetchAllVisitors();
-    fetchArrayData();
+     fetchArrayData();
+    
   },[navigate]);
 
 
- 
+  const handleChange=async(e)=>{
+    setObjSearch((prev)=>({...prev,[e.target.name]:e.target.value}));
+  }
 
    const handleDelete = async (id) =>{
    setIdDelete(id)
    setDeleteModal(true)
   }
 
-  const showEditModal=  async (idMateriel)=>{
-    setIdEdit(idMateriel);
+  const showEditModal=  async (id)=>{
+    setIdEdit(id);
     setEditModal(true);
   }
 
@@ -91,11 +135,16 @@ const Visitor= () => {
     return(
       <>
       <div id='materiel'style={{margin:"30px"}}>
-        <div className=' card card-body container' style={{width:"80%"}}>
+        <div className='card card-body container' style={{width:"80%"}}>
           
           <h5 style={{textAlign}}>Table visiteurs</h5><br />
+          <div style={{width:"20%",float:"right",display:"flex"}}>
+             <img src={search} onClick={doSearch} alt="" />
+             <input type='text' className='bg bg-info form-control' name="data" value={objSearch.data} onChange={handleChange} id="" style={{float:"right",borderRadius:"20px",border:"none"}}/>
+          </div><br />
+       
           <button className='btn btn-primary' onClick={showAddModal}>Ajout..</button>
-          <table className='table table-striped' style={{width}}>
+          <table className='table table-striped w3-table-all w3-tiny' style={{width}}>
             <thead>
               <tr style={{textAlign}} >
                 <th scope='col' >Nom</th>
@@ -108,7 +157,7 @@ const Visitor= () => {
             <tbody>
               {visitors.map((visitor)=>{
               return(
-                <tr key={visitor.id} style={{textAlign}}>
+                <tr key={visitor.id}  style={{textAlign}}>
                  
                   <td>{visitor.name}</td>
                   <td>{visitor.dayNumber}</td>
@@ -142,20 +191,23 @@ const Visitor= () => {
                datasets:[   
                 {
                 label:"total",
-                data:dat.map((data)=>data.sumCoast),
+                //express: data:dat.map((data)=>data.sumCoast),
+                data:dat.map((data)=>data.total),
                 backgroundColor:"red",
                 borderRadius:10,
                 } 
             ,
              {
               label:"minimal",
-              data:dat.map((data)=>data.minCoast),
+              // express:data:dat.map((data)=>data.minCoast),
+              data:dat.map((data)=>data.minimal),
               backgroundColor:"green",
               borderRadius:10,
              },
              {
                label:"maximal",
-               data:dat.map((data)=>data.maxCoast),
+              //  data:dat.map((data)=>data.maxCoast),
+               data:dat.map((data)=>data.maximal),
                backgroundColor:"blue",
               borderRadius:10,
              },
@@ -203,8 +255,6 @@ const Visitor= () => {
             </div>
           </div> :
           deleteModal? 
-         
-             
               <DeleteModal id={idDelete} />:""
           }
              

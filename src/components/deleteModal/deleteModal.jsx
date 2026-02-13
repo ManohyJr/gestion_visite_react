@@ -13,7 +13,8 @@ const navigate= useNavigate()
     const handleClick= async()=>{
         try {
                 console.log(props.id);
-                await axios.delete(`http://localhost:3001/delete/${props.id}`);
+               //express await axios.delete(`http://localhost:3001/delete/${props.id}`);
+               await axios.delete(`http://localhost:8000/api/delete/${props.id}`);
                  window.location.reload();
             } catch (error) {
                console.log(error);

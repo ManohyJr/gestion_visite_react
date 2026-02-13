@@ -24,10 +24,12 @@ const Modal= (props)=>{
         const userDetails=async ()=>{
          
          console.log(props.id+ "io le params");
-         axios.get("http://localhost:3001/search/"+props.id).then(res=>{
-           setVisitor(res.data[0]);
+        //express: axios.get("http://localhost:3001/search/"+props.id).then(res=>{
+         axios.get("http://localhost:8000/api/search/"+props.id).then(res=>{
+          //  express: setVisitor(res.data[0]);
+          setVisitor(res.data);
            props.id=null;
-           console.log(props.id+ "io le params");
+           console.log(props.id+ "uoiuoi le params");
          }
          ).catch(err=>console.log(err));
          
@@ -60,7 +62,8 @@ const Modal= (props)=>{
                 setPlaceTag(4)
             }
             else{
-              await axios.put(`http://localhost:3001/update/${props.id}`, visitors);
+             //express: await axios.put(`http://localhost:3001/update/${props.id}`, visitors);
+              await axios.put(`http://localhost:8000/api/update/${props.id}`, visitors);
               alert("updated");
               navigate("/home", {state: {updateList:true} }) ;
               window.location.reload();
@@ -72,36 +75,38 @@ const Modal= (props)=>{
        
         } else {
           try {
-           if(visitors.number===""){
+            if(visitors.number===""){
              
              setPlaceTag(1)
              
            }else if(visitors.name===""){
              
-             setPlaceTag(2)
+              setPlaceTag(2)
          
-           }else if(visitors.dayNumber===""){
-             setPlaceTag(3);
-           }
-           else if(visitors.dailyCoast===""){
-             setPlaceTag(4)
+            }else if(visitors.dayNumber===""){
+              setPlaceTag(3);
+            }
+            else if(visitors.dailyCoast===""){
+              setPlaceTag(4)
            }
 
            else{
-            const response = await axios.post("http://localhost:3001/createVisitors/",visitors);
-            if(response.data.errno==1062)
-            {
-              alert(response.data.sqlMessage);
-            }else{
-                alert("Submited");
-             // Rediriger en passant une fonction de rappel pour mettre à jour la liste
-             navigate("/home", { state: { updateList:true } });
+          //  //expess: const response = await axios.post("http://localhost:3001/createVisitors/",visitors);
+           const response = await axios.post("http://localhost:8000/api/createVisitors/",visitors);
+            if(response.data[1]===1062)
+             {
+               alert(response.data[2]+"gdfgdfhdf");
+             }else{
+               alert("Submited");
+            //  // Rediriger en passant une fonction de rappel pour mettre à jour la liste
+            //  navigate("/home", { state: { updateList:true } });
              window.location.reload();
             }
            
-            } 
+           } 
+          }
             
-         }catch (error) {
+         catch (error) {
           alert(error+" dea");
         
         }
@@ -131,4 +136,4 @@ const Modal= (props)=>{
     
    )
 }
-export default Modal
+export default Modal;
